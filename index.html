@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Ahorro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e2ddd6;
+  --border-light: #ede9e2;
+  --text: #1c1917;
+  --dim: #78716c;
+  --muted: #a8a29e;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --green-border: #bbf7d0;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --accent: #1c1917;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 52px 0 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  animation: fadeDown 0.6s ease both;
+}
+.header-left .eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -1px;
+  line-height: 1;
+  color: var(--text);
+}
+.header-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--dim);
+  font-weight: 300;
+}
+.tab-row {
+  display: flex;
+  gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* ── LAYOUT ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+@media(max-width:680px){ .main-grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card.full { grid-column: span 2; }
+@media(max-width:680px){ .card.full { grid-column: span 1; } }
+.card.tall { grid-row: span 2; }
+
+.card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+/* ── FORM FIELDS ── */
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.field label .hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap .prefix,
+.input-wrap .suffix {
+  position: absolute;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+  z-index: 1;
+}
+.input-wrap .prefix { left: 12px; }
+.input-wrap .suffix { right: 12px; }
+.input-wrap input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.18s, background 0.18s;
+  -moz-appearance: textfield;
+}
+.input-wrap input::-webkit-outer-spin-button,
+.input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.input-wrap input:focus {
+  border-color: var(--text);
+  background: var(--surface);
+}
+.input-wrap.has-prefix input { padding-left: 28px; }
+.input-wrap.has-suffix input { padding-right: 36px; }
+
+/* range slider */
+.range-wrap { margin-top: 8px; }
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: transform 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+}
+
+/* toggle group */
+.toggle-group {
+  display: flex;
+  gap: 4px;
+}
+.toggle-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.toggle-btn.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+/* select */
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a8a29e' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  transition: border-color 0.18s;
+}
+select:focus { border-color: var(--text); }
+
+/* ── RESULTS ── */
+.results-section {
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.results-section .card-title { margin-bottom: 24px; }
+
+.result-hero {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 24px;
+  background: var(--text);
+  border-radius: var(--radius);
+  color: #fff;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.result-hero .rh-main { flex: 1; min-width: 160px; }
+.result-hero .rh-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.result-hero .rh-value {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.result-hero .rh-sub { font-size: 12px; opacity: 0.5; margin-top: 6px; font-weight: 300; }
+.result-hero .rh-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.result-hero .rh-stat { text-align: right; }
+.result-hero .rh-stat-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+.result-hero .rh-stat-lbl {
+  font-size: 11px;
+  opacity: 0.45;
+  margin-top: 2px;
+  font-weight: 300;
+}
+
+.result-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media(max-width:600px){ .result-cards { grid-template-columns: 1fr 1fr; } }
+.rcard {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.rcard .rc-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.rcard .rc-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.rcard .rc-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 300; }
+.rcard.green { background: var(--green-bg); border-color: var(--green-border); }
+.rcard.green .rc-val { color: var(--green); }
+.rcard.amber { background: var(--amber-bg); border-color: #fde68a; }
+.rcard.amber .rc-val { color: var(--amber); }
+
+/* ── CHART ── */
+.chart-section { margin-top: 16px; }
+.chart-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.chart-wrap { position: relative; height: 200px; width: 100%; }
+canvas { width: 100% !important; }
+
+/* ── TABLA ANUAL ── */
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+thead th {
+  background: var(--bg);
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 400;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--dim);
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg); }
+tbody td:first-child { color: var(--text); font-weight: 500; }
+tbody td.highlight { color: var(--green); font-weight: 500; }
+
+/* ── TIPS ── */
+.tips-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+@media(max-width:680px){ .tips-grid { grid-template-columns: 1fr; } }
+.tip {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: var(--bg);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+.tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.tip-text { color: var(--dim); font-weight: 300; line-height: 1.5; }
+.tip-text strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 2px; }
+
+/* ── SCENARIOS ── */
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+@media(max-width:680px){ .scenarios-grid { grid-template-columns: 1fr; } }
+.scenario {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.scenario:hover { border-color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.scenario.active { border-color: var(--text); background: var(--text); color: #fff; }
+.scenario-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.scenario.active .scenario-name { color: #fff; }
+.scenario-desc { font-size: 11px; color: var(--muted); font-weight: 300; }
+.scenario.active .scenario-desc { color: rgba(255,255,255,0.5); }
+.scenario-result {
+  margin-top: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--green);
+}
+.scenario.active .scenario-result { color: #86efac; }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap { margin-top: 20px; }
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.progress-header .prog-label { color: var(--dim); font-weight: 300; }
+.progress-header .prog-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+.progress-bar-bg {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--text);
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 32px 0;
+}
+
+/* ── FOOTER ── */
+footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+
+/* PANEL SWITCHING */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── ANIMS ── */
+@keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
+@keyframes fadeUp   { from { opacity:0; transform:translateY(14px);  } to { opacity:1; transform:none; } }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">Herramienta personal · Finanzas</div>
+      <h1>Calculadora<br>de Ahorro</h1>
+      <p class="header-sub">Planifica tu futuro financiero con precisión</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('simple',this)">Simple</button>
+      <button class="tab-btn" onclick="switchTab('objetivo',this)">Objetivo</button>
+      <button class="tab-btn" onclick="switchTab('comparar',this)">Comparar</button>
+      <button class="tab-btn" onclick="switchTab('tabla',this)">Tabla</button>
+    </div>
+  </header>
+
+  <!-- ══ PANEL: SIMPLE ══ -->
+  <div id="panel-simple" class="panel active">
+    <div class="main-grid">
+      <!-- INPUTS -->
+      <div class="card">
+        <div class="card-title">Parámetros de ahorro</div>
+
+        <div class="field">
+          <label>Capital inicial <span class="hint">Lo que tienes hoy</span></label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix">€</span>
+            <input type="number" id="s-capital" value="5000" min="0" oninput="calcSimple()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Aportación mensual <span class="hint">Lo que añades cada mes</span></label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix">€</span>
+            <input type="number" id="s-mensual" value="300" min="0" oninput="calcSimple()">
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="s-mensual-range" min="0" max="5000" step="50" value="300"
+              oninput="syncRange('s-mensual','s-mensual-range'); calcSimple()">
+            <div class="range-labels"><span>0 €</span><span>5.000 €</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Rentabilidad anual <span class="hint" id="s-interes-lbl">4.00%</span></label>
+          <div class="range-wrap">
+            <input type="range" id="s-interes" min="0" max="20" step="0.25" value="4"
+              oninput="updateLabel('s-interes','s-interes-lbl','%'); calcSimple()">
+            <div class="range-labels"><span>0%</span><span>20%</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Años de ahorro <span class="hint" id="s-anios-lbl">10 años</span></label>
+          <div class="range-wrap">
+            <input type="range" id="s-anios" min="1" max="40" step="1" value="10"
+              oninput="updateLabelYears('s-anios','s-anios-lbl'); calcSimple()">
+            <div class="range-labels"><span>1 año</span><span>40 años</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Frecuencia de aportación</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setFreq(this,'mensual')">Mensual</button>
+            <button class="toggle-btn" onclick="setFreq(this,'trimestral')">Trimestral</button>
+            <button class="toggle-btn" onclick="setFreq(this,'anual')">Anual</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Inflación estimada <span class="hint" id="s-inf-lbl">2.00%</span></label>
+          <div class="range-wrap">
+            <input type="range" id="s-inflacion" min="0" max="10" step="0.25" value="2"
+              oninput="updateLabel('s-inflacion','s-inf-lbl','%'); calcSimple()">
+            <div class="range-labels"><span>0%</span><span>10%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="card">
+        <div class="card-title">Resultado</div>
+
+        <div class="result-hero" id="s-hero">
+          <div class="rh-main">
+            <div class="rh-label">Capital final</div>
+            <div class="rh-value" id="s-final">—</div>
+            <div class="rh-sub" id="s-final-real">— en euros de hoy</div>
+          </div>
+          <div class="rh-stats">
+            <div class="rh-stat">
+              <div class="rh-stat-val" id="s-aportado">—</div>
+              <div class="rh-stat-lbl">Aportado</div>
+            </div>
+            <div class="rh-stat">
+              <div class="rh-stat-val" id="s-intereses">—</div>
+              <div class="rh-stat-lbl">Intereses</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-cards">
+          <div class="rcard">
+            <div class="rc-label">Rentabilidad</div>
+            <div class="rc-val" id="s-rent">—</div>
+            <div class="rc-sub">sobre lo aportado</div>
+          </div>
+          <div class="rcard green">
+            <div class="rc-label">Interés total</div>
+            <div class="rc-val" id="s-int-total">—</div>
+            <div class="rc-sub">ganado en intereses</div>
+          </div>
+          <div class="rcard amber">
+            <div class="rc-label">Mensual equiv.</div>
+            <div class="rc-val" id="s-mensual-equiv">—</div>
+            <div class="rc-sub">para llegar al objetivo</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="prog-label">Porcentaje que son intereses</span>
+            <span class="prog-pct" id="s-prog-pct">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="s-prog-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-title">Crecimiento del patrimonio</div>
+          <div class="chart-wrap">
+            <canvas id="chart-simple"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: OBJETIVO ══ -->
+  <div id="panel-objetivo" class="panel">
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-title">¿Qué quieres conseguir?</div>
+
+        <div class="field">
+          <label>Objetivo de ahorro <span class="hint">¿Cuánto necesitas?</span></label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix">€</span>
+            <input type="number" id="o-objetivo" value="50000" min="1" oninput="calcObjetivo()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Capital inicial</label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix">€</span>
+            <input type="number" id="o-capital" value="2000" min="0" oninput="calcObjetivo()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Rentabilidad anual <span class="hint" id="o-interes-lbl">4.00%</span></label>
+          <div class="range-wrap">
+            <input type="range" id="o-interes" min="0" max="20" step="0.25" value="4"
+              oninput="updateLabel('o-interes','o-interes-lbl','%'); calcObjetivo()">
+            <div class="range-labels"><span>0%</span><span>20%</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Plazo máximo <span class="hint" id="o-anios-lbl">10 años</span></label>
+          <div class="range-wrap">
+            <input type="range" id="o-anios" min="1" max="40" step="1" value="10"
+              oninput="updateLabelYears('o-anios','o-anios-lbl'); calcObjetivo()">
+            <div class="range-labels"><span>1 año</span><span>40 años</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>¿Para qué es el objetivo?</label>
+          <select id="o-tipo" onchange="calcObjetivo()">
+            <option value="">Selecciona un objetivo…</option>
+            <option value="casa">🏡 Entrada para una casa</option>
+            <option value="coche">🚗 Coche nuevo</option>
+            <option value="viaje">✈️ Viaje especial</option>
+            <option value="jubilacion">🧓 Jubilación anticipada</option>
+            <option value="emergencia">🛡️ Fondo de emergencia</option>
+            <option value="negocio">💼 Montar un negocio</option>
+            <option value="educacion">🎓 Educación / Máster</option>
+            <option value="otro">📌 Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Lo que necesitas ahorrar</div>
+
+        <div class="result-hero">
+          <div class="rh-main">
+            <div class="rh-label">Ahorro mensual necesario</div>
+            <div class="rh-value" id="o-mensual">—</div>
+            <div class="rh-sub" id="o-sub">para alcanzar tu objetivo</div>
+          </div>
+          <div class="rh-stats">
+            <div class="rh-stat">
+              <div class="rh-stat-val" id="o-semanal">—</div>
+              <div class="rh-stat-lbl">Semanal</div>
+            </div>
+            <div class="rh-stat">
+              <div class="rh-stat-val" id="o-diario">—</div>
+              <div class="rh-stat-lbl">Diario</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-cards">
+          <div class="rcard">
+            <div class="rc-label">Total aportado</div>
+            <div class="rc-val" id="o-aportado">—</div>
+            <div class="rc-sub">de tu bolsillo</div>
+          </div>
+          <div class="rcard green">
+            <div class="rc-label">Intereses</div>
+            <div class="rc-val" id="o-intereses">—</div>
+            <div class="rc-sub">te regala el mercado</div>
+          </div>
+          <div class="rcard amber">
+            <div class="rc-label">% del objetivo</div>
+            <div class="rc-val" id="o-pct-int">—</div>
+            <div class="rc-sub">que son intereses</div>
+          </div>
+        </div>
+
+        <div id="o-contexto" style="margin-top:16px; padding:14px 16px; border-radius:10px; background:var(--bg); border:1px solid var(--border-light); font-size:13px; color:var(--dim); font-weight:300; display:none;">
+          <strong id="o-ctx-titulo" style="display:block;font-weight:500;color:var(--text);margin-bottom:4px;font-size:14px;"></strong>
+          <span id="o-ctx-texto"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: COMPARAR ESCENARIOS ══ -->
+  <div id="panel-comparar" class="panel">
+    <div class="card full">
+      <div class="card-title">Comparar 3 escenarios</div>
+      <div style="font-size:13px;color:var(--dim);margin-bottom:20px;font-weight:300;">
+        Ajusta los parámetros base y verás cómo pequeños cambios en la rentabilidad o el ahorro mensual impactan enormemente a largo plazo.
+      </div>
+
+      <div class="main-grid" style="margin-bottom:20px;">
+        <div class="card" style="background:var(--bg);">
+          <div class="card-title">Parámetros base (todos)</div>
+          <div class="field">
+            <label>Capital inicial</label>
+            <div class="input-wrap has-prefix"><span class="prefix">€</span>
+              <input type="number" id="c-capital" value="5000" oninput="calcComparar()">
+            </div>
+          </div>
+          <div class="field">
+            <label>Años <span class="hint" id="c-anios-lbl">20 años</span></label>
+            <div class="range-wrap">
+              <input type="range" id="c-anios" min="1" max="40" step="1" value="20"
+                oninput="updateLabelYears('c-anios','c-anios-lbl'); calcComparar()">
+              <div class="range-labels"><span>1</span><span>40</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="background:var(--bg);">
+          <div class="card-title">Rentabilidades a comparar</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <div class="field" style="flex:1;min-width:80px;">
+              <label>Escenario 1</label>
+              <div class="input-wrap has-suffix"><input type="number" id="c-r1" value="2" step="0.5" oninput="calcComparar()"><span class="suffix">%</span></div>
+            </div>
+            <div class="field" style="flex:1;min-width:80px;">
+              <label>Escenario 2</label>
+              <div class="input-wrap has-suffix"><input type="number" id="c-r2" value="5" step="0.5" oninput="calcComparar()"><span class="suffix">%</span></div>
+            </div>
+            <div class="field" style="flex:1;min-width:80px;">
+              <label>Escenario 3</label>
+              <div class="input-wrap has-suffix"><input type="number" id="c-r3" value="9" step="0.5" oninput="calcComparar()"><span class="suffix">%</span></div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:4px;">
+            <label>Aportación mensual (€)</label>
+            <div class="input-wrap has-prefix"><span class="prefix">€</span>
+              <input type="number" id="c-mensual" value="400" oninput="calcComparar()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenarios-grid" id="scenarios-output"></div>
+
+      <div class="chart-section" style="margin-top:20px;">
+        <div class="chart-title">Evolución comparada de los 3 escenarios</div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="chart-comparar"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-top:16px;">
+      <div class="card-title">El poder del interés compuesto</div>
+      <div class="tips-grid">
+        <div class="tip">
+          <div class="tip-icon">📈</div>
+          <div class="tip-text"><strong>Regla del 72</strong>Para saber en cuántos años se dobla tu dinero, divide 72 entre la rentabilidad anual. Al 6%, tu dinero se dobla en 12 años.</div>
+        </div>
+        <div class="tip">
+          <div class="tip-icon">⏰</div>
+          <div class="tip-text"><strong>Empieza cuanto antes</strong>Ahorrar 200€/mes desde los 25 supera a ahorrar 400€/mes desde los 35, asumiendo un 6% de rentabilidad.</div>
+        </div>
+        <div class="tip">
+          <div class="tip-icon">🔄</div>
+          <div class="tip-text"><strong>Reinvierte siempre</strong>No retires los intereses. Reinvertirlos es lo que activa el efecto bola de nieve del interés compuesto.</div>
+        </div>
+        <div class="tip">
+          <div class="tip-icon">📊</div>
+          <div class="tip-text"><strong>Diversifica</strong>Rentabilidades históricas del S&P500 rondan el 7-10% anual. No pongas todos los huevos en la misma cesta.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: TABLA ══ -->
+  <div id="panel-tabla" class="panel">
+    <div class="card full">
+      <div class="card-title">Tabla de evolución anual detallada</div>
+
+      <div class="main-grid" style="margin-bottom:24px;">
+        <div class="field">
+          <label>Capital inicial</label>
+          <div class="input-wrap has-prefix"><span class="prefix">€</span>
+            <input type="number" id="t-capital" value="5000" oninput="calcTabla()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Aportación mensual</label>
+          <div class="input-wrap has-prefix"><span class="prefix">€</span>
+            <input type="number" id="t-mensual" value="300" oninput="calcTabla()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Rentabilidad anual <span class="hint" id="t-int-lbl">5.00%</span></label>
+          <div class="range-wrap">
+            <input type="range" id="t-interes" min="0" max="20" step="0.25" value="5"
+              oninput="updateLabel('t-interes','t-int-lbl','%'); calcTabla()">
+            <div class="range-labels"><span>0%</span><span>20%</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Años <span class="hint" id="t-anios-lbl">15 años</span></label>
+          <div class="range-wrap">
+            <input type="range" id="t-anios" min="1" max="40" step="1" value="15"
+              oninput="updateLabelYears('t-anios','t-anios-lbl'); calcTabla()">
+            <div class="range-labels"><span>1</span><span>40</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>AÑO</th>
+              <th>APORTADO ANUAL</th>
+              <th>APORTADO TOTAL</th>
+              <th>INTERESES AÑO</th>
+              <th>INTERESES TOTAL</th>
+              <th>CAPITAL FINAL</th>
+              <th>CRECIMIENTO</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Calculadora de Ahorro · Uso personal</span>
+    <span>Los resultados son orientativos. No constituyen asesoramiento financiero.</span>
+  </footer>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ── UTILS ──
+const fmt = (n, dec=0) => new Intl.NumberFormat('es-ES', {minimumFractionDigits:dec, maximumFractionDigits:dec}).format(n);
+const fmtEur = (n, dec=0) => fmt(n,dec) + ' €';
+const fmtPct = (n, dec=1) => fmt(n,dec) + '%';
+
+function syncRange(inputId, rangeId) {
+  const v = parseFloat(document.getElementById(inputId).value)||0;
+  document.getElementById(rangeId).value = v;
+}
+function updateLabel(rangeId, labelId, suffix) {
+  const v = parseFloat(document.getElementById(rangeId).value)||0;
+  document.getElementById(labelId).textContent = v.toFixed(2) + suffix;
+}
+function updateLabelYears(rangeId, labelId) {
+  const v = parseInt(document.getElementById(rangeId).value)||1;
+  document.getElementById(labelId).textContent = v + (v===1?' año':' años');
+}
+
+// Freq multiplier: periodos por año
+let simpleFreq = 12;
+function setFreq(el, freq) {
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  simpleFreq = freq==='mensual' ? 12 : freq==='trimestral' ? 4 : 1;
+  calcSimple();
+}
+
+// ── COMPOUND INTEREST ──
+// Capital inicial + aportaciones periódicas con capitalización
+function compoundGrowth(capital, aportacion, rAnual, periodos, nPerAnio) {
+  // rAnual en fracción. periodos = total de periodos (años * nPerAnio)
+  const r = rAnual / nPerAnio;
+  if (r === 0) return capital + aportacion * periodos;
+  return capital * Math.pow(1+r, periodos) + aportacion * ((Math.pow(1+r, periodos)-1)/r);
+}
+
+// ── PANEL: SIMPLE ──
+let chartSimple = null;
+
+function calcSimple() {
+  const capital = parseFloat(document.getElementById('s-capital').value)||0;
+  const mensual = parseFloat(document.getElementById('s-mensual').value)||0;
+  const interes = parseFloat(document.getElementById('s-interes').value)||0 / 100;
+  const anios   = parseInt(document.getElementById('s-anios').value)||1;
+  const inflac  = parseFloat(document.getElementById('s-inflacion').value)||0 / 100;
+
+  const r = interes / 100;
+  const inf = inflac / 100;
+  const periodos = anios * simpleFreq;
+  const aportacionPeriodo = simpleFreq === 12 ? mensual : simpleFreq === 4 ? mensual*3 : mensual*12;
+
+  const final = compoundGrowth(capital, aportacionPeriodo, r, periodos, simpleFreq);
+  const totalAportado = capital + aportacionPeriodo * periodos;
+  const totalIntereses = final - totalAportado;
+  const rentabilidad = totalAportado > 0 ? (totalIntereses / totalAportado) * 100 : 0;
+  const finalReal = final / Math.pow(1+inf, anios);
+  const pctIntereses = final > 0 ? (totalIntereses / final)*100 : 0;
+
+  document.getElementById('s-final').textContent = fmtEur(final);
+  document.getElementById('s-final-real').textContent = fmtEur(finalReal) + ' en euros de hoy';
+  document.getElementById('s-aportado').textContent = fmtEur(totalAportado);
+  document.getElementById('s-intereses').textContent = fmtEur(totalIntereses);
+  document.getElementById('s-rent').textContent = fmtPct(rentabilidad);
+  document.getElementById('s-int-total').textContent = fmtEur(totalIntereses);
+  document.getElementById('s-mensual-equiv').textContent = fmtEur(mensual);
+  document.getElementById('s-prog-pct').textContent = fmtPct(pctIntereses);
+  document.getElementById('s-prog-bar').style.width = Math.min(pctIntereses,100)+'%';
+
+  // Chart data por año
+  const labels = [], dataPrincipal = [], dataIntereses = [];
+  for(let y=0; y<=anios; y++){
+    const p = y * simpleFreq;
+    const val = compoundGrowth(capital, aportacionPeriodo, r, p, simpleFreq);
+    const aportado = capital + aportacionPeriodo * p;
+    labels.push(y===0?'Hoy':`Año ${y}`);
+    dataPrincipal.push(Math.round(aportado));
+    dataIntereses.push(Math.round(val - aportado));
+  }
+
+  if(chartSimple) chartSimple.destroy();
+  chartSimple = new Chart(document.getElementById('chart-simple'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Aportado', data: dataPrincipal, backgroundColor: '#e2ddd6', borderRadius: 4, stack:'a' },
+        { label: 'Intereses', data: dataIntereses, backgroundColor: '#1c1917', borderRadius: 4, stack:'a' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position:'bottom', labels:{ font:{family:'DM Mono',size:11}, color:'#78716c', boxWidth:12, padding:16 } }, tooltip: { callbacks: { label: ctx => ' '+fmtEur(ctx.raw) } } },
+      scales: {
+        x: { stacked:true, grid:{display:false}, ticks:{font:{family:'DM Mono',size:10}, color:'#a8a29e', maxTicksLimit:10} },
+        y: { stacked:true, grid:{color:'#f0ede6'}, ticks:{font:{family:'DM Mono',size:10}, color:'#a8a29e', callback:v=>fmtEur(v)} }
+      }
+    }
+  });
+}
+
+// ── PANEL: OBJETIVO ──
+function calcObjetivo() {
+  const objetivo  = parseFloat(document.getElementById('o-objetivo').value)||0;
+  const capital   = parseFloat(document.getElementById('o-capital').value)||0;
+  const interes   = parseFloat(document.getElementById('o-interes').value)||0;
+  const anios     = parseInt(document.getElementById('o-anios').value)||1;
+  const tipo      = document.getElementById('o-tipo').value;
+  const r = interes / 100;
+  const n = 12; // mensual
+  const periodos  = anios * n;
+
+  // FV de capital inicial
+  const fvCapital = capital * Math.pow(1 + r/n, periodos);
+  const restante  = objetivo - fvCapital;
+
+  let mensualNecesario;
+  if(r === 0) {
+    mensualNecesario = restante / periodos;
+  } else {
+    const factor = (Math.pow(1+r/n, periodos)-1)/(r/n);
+    mensualNecesario = factor > 0 ? restante / factor : restante / periodos;
+  }
+  mensualNecesario = Math.max(mensualNecesario, 0);
+
+  const totalAportado = capital + mensualNecesario * periodos;
+  const totalIntereses = objetivo - totalAportado;
+  const pctInt = objetivo > 0 ? Math.max(totalIntereses/objetivo*100,0) : 0;
+
+  document.getElementById('o-mensual').textContent = fmtEur(mensualNecesario);
+  document.getElementById('o-semanal').textContent = fmtEur(mensualNecesario/4.33, 0);
+  document.getElementById('o-diario').textContent = fmtEur(mensualNecesario/30, 2);
+  document.getElementById('o-aportado').textContent = fmtEur(totalAportado);
+  document.getElementById('o-intereses').textContent = fmtEur(Math.max(totalIntereses,0));
+  document.getElementById('o-pct-int').textContent = fmtPct(pctInt);
+
+  const ctx = document.getElementById('o-contexto');
+  const contextos = {
+    casa: { tit:'🏡 Entrada para vivienda', txt: `Para comprar una vivienda en España sueles necesitar entre el 20-30% de entrada. Con ${fmtEur(objetivo)}, podrías optar a una vivienda de ${fmtEur(objetivo/0.25)}.` },
+    coche: { tit:'🚗 Coche nuevo', txt:`Con ${fmtEur(objetivo)} puedes financiar o comprar directamente un coche de gama media-alta. Evitar financiación te ahorra intereses.` },
+    viaje: { tit:'✈️ Viaje especial', txt:`Un viaje largo para dos personas suele costar entre 3.000 y 15.000€. Con ${fmtEur(objetivo)} puedes planear algo memorable.` },
+    jubilacion: { tit:'🧓 Jubilación anticipada', txt:`La regla del 4% sugiere que con ${fmtEur(objetivo)} podrías retirar ${fmtEur(objetivo*0.04)}/año de forma sostenible indefinidamente.` },
+    emergencia: { tit:'🛡️ Fondo de emergencia', txt:`Los expertos recomiendan tener entre 3-6 meses de gastos como colchón. ${fmtEur(objetivo)} te da tranquilidad ante imprevistos.` },
+    negocio: { tit:'💼 Capital para un negocio', txt:`Con ${fmtEur(objetivo)} puedes arrancar un pequeño negocio, franquicia básica o proyecto digital con solvencia inicial.` },
+    educacion: { tit:'🎓 Inversión en formación', txt:`Un máster en España puede costar entre 3.000 y 30.000€. Invertir en formación suele ofrecer retorno en 2-5 años.` },
+    otro: null
+  };
+  if(tipo && contextos[tipo]) {
+    ctx.style.display='block';
+    document.getElementById('o-ctx-titulo').textContent = contextos[tipo].tit;
+    document.getElementById('o-ctx-texto').textContent = contextos[tipo].txt;
+  } else { ctx.style.display='none'; }
+}
+
+// ── PANEL: COMPARAR ──
+let chartComparar = null;
+function calcComparar() {
+  const capital  = parseFloat(document.getElementById('c-capital').value)||0;
+  const anios    = parseInt(document.getElementById('c-anios').value)||1;
+  const mensual  = parseFloat(document.getElementById('c-mensual').value)||0;
+  const r1 = parseFloat(document.getElementById('c-r1').value)||0;
+  const r2 = parseFloat(document.getElementById('c-r2').value)||0;
+  const r3 = parseFloat(document.getElementById('c-r3').value)||0;
+  const rates = [r1, r2, r3];
+  const colors = ['#a8a29e', '#44403c', '#1c1917'];
+  const names = ['Conservador', 'Moderado', 'Agresivo'];
+
+  const out = document.getElementById('scenarios-output');
+  out.innerHTML = '';
+
+  const allData = rates.map(rate => {
+    const r = rate/100;
+    const final = compoundGrowth(capital, mensual, r, anios*12, 12);
+    const aportado = capital + mensual*anios*12;
+    return { rate, final, aportado, intereses: final-aportado };
+  });
+
+  allData.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'scenario';
+    el.innerHTML = `
+      <div class="scenario-name">${names[i]}</div>
+      <div class="scenario-desc">${d.rate.toFixed(1)}% rentabilidad anual</div>
+      <div class="scenario-result">${fmtEur(d.final)}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;font-weight:300;">
+        ${fmtEur(d.aportado)} aportado · +${fmtEur(d.intereses)} intereses
+      </div>`;
+    out.appendChild(el);
+  });
+
+  // Chart
+  const labels = Array.from({length:anios+1},(_,i)=>i===0?'Hoy':`Año ${i}`);
+  const datasets = allData.map((d, i) => {
+    const data = [];
+    for(let y=0;y<=anios;y++){
+      data.push(Math.round(compoundGrowth(capital, mensual, d.rate/100, y*12, 12)));
+    }
+    return { label: `${names[i]} (${d.rate}%)`, data, borderColor: colors[i], backgroundColor:'transparent', borderWidth: i===2?2.5:1.5, tension:0.4, pointRadius:0, pointHoverRadius:4 };
+  });
+
+  if(chartComparar) chartComparar.destroy();
+  chartComparar = new Chart(document.getElementById('chart-comparar'), {
+    type:'line', data:{labels, datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:true,position:'bottom',labels:{font:{family:'DM Mono',size:11},color:'#78716c',boxWidth:20,padding:16}}, tooltip:{callbacks:{label:ctx=>' '+fmtEur(ctx.raw)}} },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{family:'DM Mono',size:10},color:'#a8a29e',maxTicksLimit:10}},
+        y:{grid:{color:'#f0ede6'},ticks:{font:{family:'DM Mono',size:10},color:'#a8a29e',callback:v=>fmtEur(v)}}
+      }
+    }
+  });
+}
+
+// ── PANEL: TABLA ──
+function calcTabla() {
+  const capital  = parseFloat(document.getElementById('t-capital').value)||0;
+  const mensual  = parseFloat(document.getElementById('t-mensual').value)||0;
+  const interes  = parseFloat(document.getElementById('t-interes').value)||0;
+  const anios    = parseInt(document.getElementById('t-anios').value)||1;
+  const r = interes/100;
+  const tbody = document.getElementById('tabla-body');
+  tbody.innerHTML = '';
+
+  let acumulado = capital;
+  let totalAportado = capital;
+  let totalIntereses = 0;
+  let prevFinal = capital;
+
+  for(let y=1; y<=anios; y++){
+    const finalAnio = compoundGrowth(capital, mensual, r, y*12, 12);
+    const aportadoTotal = capital + mensual*y*12;
+    const interesesTotales = finalAnio - aportadoTotal;
+    const interesesAnio = finalAnio - prevFinal - mensual*12;
+    const crecimiento = prevFinal > 0 ? ((finalAnio-prevFinal)/prevFinal)*100 : 0;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>Año ${y}</td>
+      <td>${fmtEur(mensual*12)}</td>
+      <td>${fmtEur(aportadoTotal)}</td>
+      <td class="highlight">+${fmtEur(Math.max(interesesAnio,0))}</td>
+      <td class="highlight">+${fmtEur(Math.max(interesesTotales,0))}</td>
+      <td><strong>${fmtEur(finalAnio)}</strong></td>
+      <td>+${fmtPct(crecimiento)}</td>`;
+    tbody.appendChild(tr);
+    prevFinal = finalAnio;
+  }
+}
+
+// ── TAB SWITCHING ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── INIT ──
+calcSimple();
+calcObjetivo();
+calcComparar();
+calcTabla();
+</script>
+</body>
+</html>
